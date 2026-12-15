@@ -1,0 +1,344 @@
+{
+  "info": {
+    "_postman_id": "instagrocery-backend-v1",
+    "name": "InstaGrocery Complete Backend API",
+    "description": "Production REST API Collection for Customer, Shopkeeper, Rider, and Super Admin portals.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "customerToken", "value": "" },
+    { "key": "shopkeeperToken", "value": "" },
+    { "key": "riderToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "storeId", "value": "store_imtiaz" },
+    { "key": "productId", "value": "prod_olpers_1l" }
+  ],
+  "item": [
+    {
+      "name": "01. Health & Docs",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "http://localhost:5000/health" }
+        },
+        {
+          "name": "OpenAPI JSON Spec",
+          "request": { "method": "GET", "url": "http://localhost:5000/api-docs.json" }
+        }
+      ]
+    },
+    {
+      "name": "02. Auth & Profile",
+      "item": [
+        {
+          "name": "Login Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) pm.collectionVariables.set('customerToken', res.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hamza@customer.com\",\n  \"password\": \"customer123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Shopkeeper",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) pm.collectionVariables.set('shopkeeperToken', res.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manager@imtiazsupermarket.com\",\n  \"password\": \"shopkeeper123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Rider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) pm.collectionVariables.set('riderToken', res.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aliraza@expressrider.com\",\n  \"password\": \"rider123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) pm.collectionVariables.set('adminToken', res.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@instagrocery.com\",\n  \"password\": \"superadmin123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Customer Discovery, Cart & Checkout",
+      "item": [
+        {
+          "name": "Check Delivery Zone",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/addresses/check-zone?lat=31.4705&lng=74.4098"
+          }
+        },
+        {
+          "name": "List Nearby Stores",
+          "request": { "method": "GET", "url": "{{baseUrl}}/stores?lat=31.4705&lng=74.4098" }
+        },
+        {
+          "name": "Store Catalog",
+          "request": { "method": "GET", "url": "{{baseUrl}}/stores/{{storeId}}/catalog" }
+        },
+        {
+          "name": "Barcode Lookup",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products/lookup/barcode/896400010012" }
+        },
+        {
+          "name": "Add Item to Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2\n}"
+            },
+            "url": "{{baseUrl}}/cart/items"
+          }
+        },
+        {
+          "name": "Validate Promo Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"WELCOME50\",\n  \"subtotal\": 1000\n}"
+            },
+            "url": "{{baseUrl}}/vouchers/validate"
+          }
+        },
+        {
+          "name": "Place Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.order) pm.collectionVariables.set('orderId', res.data.order._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deliveryAddress\": \"House 42-B, Sector Z, Phase 3, DHA, Lahore\",\n  \"paymentMethod\": \"COD\",\n  \"promoCode\": \"WELCOME50\"\n}"
+            },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Track Order",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/orders/{{orderId}}/track"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Shopkeeper Portal",
+      "item": [
+        {
+          "name": "Store Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{shopkeeperToken}}" }],
+            "url": "{{baseUrl}}/shopkeeper/store"
+          }
+        },
+        {
+          "name": "Bulk CSV Upload (JSON Rows)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{shopkeeperToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rows\": [\n    {\n      \"title\": \"Nurpur Butter 200g\",\n      \"category\": \"Dairy & Eggs\",\n      \"price_pkr\": 420,\n      \"unit\": \"200g\",\n      \"stock_qty\": 40,\n      \"barcode\": \"896400010099\"\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/shopkeeper/products/bulk-csv"
+          }
+        },
+        {
+          "name": "Store Orders Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{shopkeeperToken}}" }],
+            "url": "{{baseUrl}}/shopkeeper/orders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Rider Portal",
+      "item": [
+        {
+          "name": "Rider Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": "{{baseUrl}}/rider/dashboard"
+          }
+        },
+        {
+          "name": "Available Dispatch Pool",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": "{{baseUrl}}/rider/orders/available"
+          }
+        },
+        {
+          "name": "Accept Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": "{{baseUrl}}/rider/orders/{{orderId}}/accept"
+          }
+        },
+        {
+          "name": "Rider Payouts Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": "{{baseUrl}}/rider/payouts"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Super Admin Control Center",
+      "item": [
+        {
+          "name": "Admin Dashboard KPIs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "KYC Approvals List",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/approvals"
+          }
+        },
+        {
+          "name": "Commission & Pricing Config",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/config"
+          }
+        },
+        {
+          "name": "CMS Banners",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/cms/banners"
+          }
+        },
+        {
+          "name": "Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/audit-logs"
+          }
+        }
+      ]
+    }
+  ]
+}
